@@ -5,37 +5,41 @@ permissions:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: scrape
         run: |
-          pip -q install curl_cffi
-          python3 - <<'PY'
+          pip -q install playwright
+          playwright install chromium
+          cat > /tmp/scrape.py <<'PY'
           import re
-          from curl_cffi import requests
+          from playwright.sync_api import sync_playwright
           u='https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-58-release/'
-          for imp in ['chrome','chrome136','safari']:
-              try:
-                  r=requests.get(u,impersonate=imp,timeout=60)
-                  print(imp,r.status_code,len(r.text))
-                  if r.status_code==200:
-                      break
-              except Exception as e: print('ERR',imp,e)
-          out=[f'status={r.status_code} len={len(r.text)} url={r.url}']
-          out.append('title='+str(re.findall(r'<title>(.*?)</title>',r.text,re.S)[:1]))
-          links=re.findall(r'href="([^"]+)"',r.text)
-          for l in links:
-              if any(k in l.lower() for k in ['download','android-10','arm64','variant','apk-download']):
-                  out.append(l)
+          out=[]
+          with sync_playwright() as p:
+              b=p.chromium.launch(headless=False,args=['--no-sandbox','--disable-blink-features=AutomationControlled'])
+              ctx=b.new_context(viewport={'width':1400,'height':1000},locale='en-US',user_agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36')
+              pg=ctx.new_page()
+              pg.goto(u,wait_until='domcontentloaded',timeout=90000)
+              pg.wait_for_timeout(18000)
+              out.append('title='+pg.title()+' url='+pg.url)
+              links=pg.eval_on_selector_all('a','els=>els.map(e=>[e.href,e.innerText])')
+              for href,txt in links:
+                  t=(txt or '').strip().replace('\n',' ')
+                  if any(k in (href or '').lower() for k in ['download','android-10','arm64','variant','apk-download']) or any(k in t.lower() for k in ['android 10','arm64','download']):
+                      out.append(href+' | '+t[:120])
+              open('apk.html','w').write(pg.content())
+              b.close()
           open('result.txt','w').write('\n'.join(out)+'\n')
-          print('\n'.join(out[:40]))
+          print('\n'.join(out[:80]))
           PY
+          xvfb-run -a python3 /tmp/scrape.py
       - name: commit
         run: |
           git config user.email actions@github.com
           git config user.name actions
-          git add result.txt
+          git add result.txt apk.html || true
           git commit -m scrape || true
           git pull --rebase || true
           git push origin HEAD:main
