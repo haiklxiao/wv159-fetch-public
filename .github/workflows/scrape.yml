@@ -1,0 +1,34 @@
+name: scrape
+on: push
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: scrape
+        run: |
+          python3 - <<'PY'
+          import requests,re
+          H={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9'}
+          u='https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-58-release/'
+          r=requests.get(u,headers=H,timeout=60)
+          out=[f'status={r.status_code} len={len(r.text)} url={r.url}']
+          out.append('title='+re.findall(r'<title>(.*?)</title>',r.text,re.S)[:1].__str__())
+          links=re.findall(r'href="([^"]+)"',r.text)
+          for l in links:
+              if any(k in l.lower() for k in ['download','android-10','arm64','variant','apk-download']):
+                  out.append(l)
+          open('result.txt','w').write('\n'.join(out)+'\n')
+          print('\n'.join(out))
+          PY
+      - name: commit
+        run: |
+          git config user.email actions@github.com
+          git config user.name actions
+          git add result.txt
+          git commit -m scrape || true
+          git pull --rebase || true
+          git push origin HEAD:main
