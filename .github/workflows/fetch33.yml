@@ -1,0 +1,39 @@
+name: fetch33
+on: push
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: |
+          python3 - <<'PY'
+          import requests, hashlib, os, zipfile
+          H={'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138 Mobile Safari/537.36'}
+          u='https://d.apkpure.com/b/APK/com.google.android.webview?versionCode=815403313'
+          r=requests.get(u,headers=H,timeout=600,stream=True)
+          print(r.status_code,r.headers.get('content-type'),r.headers.get('content-length'),r.url)
+          with open('webview33.apk','wb') as f:
+              for chunk in r.iter_content(1024*1024):
+                  if chunk: f.write(chunk)
+          sz=os.path.getsize('webview33.apk'); h=hashlib.sha256(open('webview33.apk','rb').read()).hexdigest()
+          ok=zipfile.is_zipfile('webview33.apk')
+          open('result33.txt','w').write(f'size={sz} sha256={h} zip={ok} url={r.url}\n')
+          if not ok: os.remove('webview33.apk')
+          PY
+      - name: result
+        run: |
+          git config user.email actions@github.com
+          git config user.name actions
+          git add result33.txt
+          git commit -m result33 || true
+          git pull --rebase || true
+          git push origin HEAD:main
+      - name: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f webview33.apk ]; then gh release create wv159api29b webview33.apk --repo $GITHUB_REPOSITORY --title wv159api29b --notes temporary; fi
