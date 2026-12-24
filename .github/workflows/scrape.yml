@@ -10,19 +10,26 @@ jobs:
       - uses: actions/checkout@v4
       - name: scrape
         run: |
+          pip -q install curl_cffi
           python3 - <<'PY'
-          import requests,re
-          H={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9'}
+          import re
+          from curl_cffi import requests
           u='https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-58-release/'
-          r=requests.get(u,headers=H,timeout=60)
+          for imp in ['chrome','chrome136','safari']:
+              try:
+                  r=requests.get(u,impersonate=imp,timeout=60)
+                  print(imp,r.status_code,len(r.text))
+                  if r.status_code==200:
+                      break
+              except Exception as e: print('ERR',imp,e)
           out=[f'status={r.status_code} len={len(r.text)} url={r.url}']
-          out.append('title='+re.findall(r'<title>(.*?)</title>',r.text,re.S)[:1].__str__())
+          out.append('title='+str(re.findall(r'<title>(.*?)</title>',r.text,re.S)[:1]))
           links=re.findall(r'href="([^"]+)"',r.text)
           for l in links:
               if any(k in l.lower() for k in ['download','android-10','arm64','variant','apk-download']):
                   out.append(l)
           open('result.txt','w').write('\n'.join(out)+'\n')
-          print('\n'.join(out))
+          print('\n'.join(out[:40]))
           PY
       - name: commit
         run: |
