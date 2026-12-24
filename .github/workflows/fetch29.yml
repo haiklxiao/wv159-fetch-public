@@ -1,8 +1,5 @@
 name: fetch29
-on:
-  push
-    paths:
-      - '.github/workflows/fetch29.yml'
+on: push
 permissions:
   contents: write
 jobs:
