@@ -1,0 +1,37 @@
+name: fetch
+on: push
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: |
+          python3 - <<'PY'
+          import requests, hashlib, os
+          H={'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138 Mobile Safari/537.36'}
+          u='https://d.apkpure.com/b/APK/com.google.android.webview?versionCode=815405801'
+          r=requests.get(u,headers=H,timeout=600,stream=True)
+          print(r.status_code,r.headers.get('content-type'),r.headers.get('content-length'),r.url)
+          with open('webview159.apk','wb') as f:
+              for chunk in r.iter_content(1024*1024):
+                  if chunk: f.write(chunk)
+          sz=os.path.getsize('webview159.apk'); h=hashlib.sha256(open('webview159.apk','rb').read()).hexdigest()
+          open('result.txt','w').write(f'size={sz} sha256={h}\n')
+          print(sz,h)
+          PY
+      - name: result
+        run: |
+          git config user.email actions@github.com
+          git config user.name actions
+          git add result.txt
+          git commit -m result || true
+          git push origin HEAD:main
+      - name: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create wv159 webview159.apk --repo $GITHUB_REPOSITORY --title wv159 --notes temporary
