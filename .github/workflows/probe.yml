@@ -1,36 +1,7 @@
 name: probe
-on: push
-permissions:
-  contents: write
+on: workflow_dispatch
 jobs:
-  probe:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
+  x:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: apkeep
-        run: |
-          exec > >(tee -a gplay-log.txt) 2>&1
-          echo RUN_START $(date)
-          curl -sSL -o /tmp/apkeep https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
-          chmod +x /tmp/apkeep
-          /tmp/apkeep --help | head -40 || true
-          mkdir -p /tmp/out
-          echo '== google-play 815410703'; timeout 500 /tmp/apkeep -a com.google.android.webview@815410703 -d google-play /tmp/out || true
-          echo '== google-play 159.0.8154.107'; timeout 200 /tmp/apkeep -a com.google.android.webview@159.0.8154.107 -d google-play /tmp/out || true
-          echo '== files'; find /tmp/out -type f -maxdepth 2 -exec ls -lh {} \; ; sha256sum /tmp/out/* 2>/dev/null || true
-          echo '== release'
-          gh release view wv159play >/dev/null 2>&1 || gh release create wv159play --notes "play download" || true
-          find /tmp/out -type f -maxdepth 1 -print0 | xargs -0 -r -I{} gh release upload wv159play {} --clobber || true
-          echo RUN_DONE
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: save-log
-        if: always()
-        run: |
-          git config user.email actions@github.com
-          git config user.name actions
-          git add gplay-log.txt || true
-          git commit -m "apkeep log" || true
-          git pull --rebase origin main || true
-          git push origin HEAD:main || true
+      - run: echo disabled
