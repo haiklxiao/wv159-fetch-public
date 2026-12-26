@@ -1,9 +1,42 @@
 name: probe
-on: workflow_dispatch
+on: push
 permissions:
   contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - run: echo done
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          python3 - <<'PY'
+          import requests,re
+          H={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36','Accept-Language':'en-US,en;q=0.9'}
+          urls=[
+            'https://apkcombo.com/android-system-webview/com.google.android.webview/download/apk',
+            'https://apkcombo.com/android-system-webview/com.google.android.webview/159.0.8154.107/download/apk',
+            'https://apkcombo.com/android-system-webview/com.google.android.webview/159.0.8154.58/download/apk',
+            'https://apkpure.com/android-system-webview-app/com.google.android.webview/versions',
+          ]
+          out=[]
+          for u in urls:
+            try:
+              r=requests.get(u,headers=H,timeout=45)
+              t=re.findall(r'<title>(.*?)</title>',r.text,re.S)[:1]
+              out.append(f'=== {u}\nstatus={r.status_code} len={len(r.text)} title={t}')
+              for l in re.findall(r'href="([^"]+)"',r.text):
+                if any(k in l.lower() for k in ['download','apk','variant','android-10','815410703','815410701','815405803']):
+                  out.append(l[:300])
+            except Exception as e: out.append(f'=== {u} ERR {e}')
+          open('probe.txt','w').write('\n'.join(out)+'\n')
+          print('\n'.join(out)[:4000])
+          PY
+      - name: result
+        run: |
+          git config user.email actions@github.com
+          git config user.name actions
+          git add probe.txt
+          git commit -m probe || true
+          git pull --rebase origin main || true
+          git push origin HEAD:main
