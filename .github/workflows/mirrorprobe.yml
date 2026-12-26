@@ -1,0 +1,43 @@
+name: mirrorprobe
+on: push
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          exec > >(tee -a mirror-log.txt) 2>&1
+          pip install -q curl_cffi beautifulsoup4
+          python3 - <<'PY'
+          from curl_cffi import requests
+          import re
+          urls=[
+           'https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/',
+           'https://www.apkmirror.com/uploads/?appcategory=android-system-webview',
+           'https://apkcombo.com/android-system-webview/com.google.android.webview/159.0.8154.107/download/apk',
+           'https://captain-droid.com/apps/tools/android-system-webview/',
+          ]
+          for imp in ['chrome124','chrome120','safari17_0']:
+           for u in urls:
+            try:
+              r=requests.get(u,impersonate=imp,timeout=45)
+              t=re.findall(r'<title>(.*?)</title>',r.text,re.S)[:1]
+              print('===',imp,u,r.status_code,len(r.text),t)
+              links=[x for x in re.findall(r'href="([^"]+)"',r.text) if 'download' in x.lower() or '8154' in x or 'variant' in x.lower()]
+              print('\n'.join(links[:25]))
+            except Exception as e: print('ERR',imp,u,e)
+          PY
+          echo DONE
+      - name: save-log
+        if: always()
+        run: |
+          git config user.email actions@github.com
+          git config user.name actions
+          git add mirror-log.txt || true
+          git commit -m "mirror log" || true
+          git pull --rebase origin main || true
+          git push origin HEAD:main || true
