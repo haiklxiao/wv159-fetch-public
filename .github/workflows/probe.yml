@@ -4,26 +4,24 @@ permissions:
   contents: write
 jobs:
   probe:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: gplay-cli
+      - name: apkeep
         run: |
           exec > >(tee -a gplay-log.txt) 2>&1
           echo RUN_START $(date)
-          curl -sSL -o /tmp/gplay-cli.tgz https://github.com/vichhka-git/gplay-cli/releases/download/v0.2.0/gplay-cli-x86_64-unknown-linux-musl.tar.gz
-          tar xzf /tmp/gplay-cli.tgz -C /tmp
-          chmod +x /tmp/gplay-cli
+          curl -sSL -o /tmp/apkeep https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
+          chmod +x /tmp/apkeep
+          /tmp/apkeep --help | head -40 || true
           mkdir -p /tmp/out
-          echo '== auth status'; /tmp/gplay-cli auth status || true
-          echo '== auth refresh'; timeout 60 /tmp/gplay-cli auth refresh || true
-          echo '== download 815410703'; timeout 500 /tmp/gplay-cli download com.google.android.webview 815410703 -o /tmp/out --no-bundle || true
-          echo '== download 159.0.8154.107'; timeout 200 /tmp/gplay-cli download com.google.android.webview 159.0.8154.107 -o /tmp/out --no-bundle || true
-          echo '== files'; ls -lh /tmp/out; sha256sum /tmp/out/* || true
+          echo '== google-play 815410703'; timeout 500 /tmp/apkeep -a com.google.android.webview@815410703 -d google-play /tmp/out || true
+          echo '== google-play 159.0.8154.107'; timeout 200 /tmp/apkeep -a com.google.android.webview@159.0.8154.107 -d google-play /tmp/out || true
+          echo '== files'; find /tmp/out -type f -maxdepth 2 -exec ls -lh {} \; ; sha256sum /tmp/out/* 2>/dev/null || true
           echo '== release'
           gh release view wv159play >/dev/null 2>&1 || gh release create wv159play --notes "play download" || true
-          for f in /tmp/out/*; do [ -f "$f" ] && gh release upload wv159play "$f" --clobber || true; done
+          find /tmp/out -type f -maxdepth 1 -print0 | xargs -0 -r -I{} gh release upload wv159play {} --clobber || true
           echo RUN_DONE
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,6 +31,6 @@ jobs:
           git config user.email actions@github.com
           git config user.name actions
           git add gplay-log.txt || true
-          git commit -m "gplay log" || true
+          git commit -m "apkeep log" || true
           git pull --rebase origin main || true
           git push origin HEAD:main || true
