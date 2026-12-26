@@ -1,83 +1,66 @@
-https://github.com/haiklxiao/wv159-fetch-public/releases/tag/wv159a10
-GET /apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-apk-download/ -> 200 439674 https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-apk-download/
+GET /apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-apk-dow -> 200 440317 https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-ap
 title ['Android System WebView 159.0.8154.107 (arm64-v8a + arm-v7a) (Android 10+) APK Download by Google LLC - APKMirror']
-LINK  | https://www.apkmirror.com/
-LINK APKMirror | https://www.apkmirror.com/
-LINK  | https://www.apkmirror.com/
-LINK APKMirror | https://www.apkmirror.com/
-LINK APKMirror Premium | https://www.apkmirror.com/premium
-LINK Sign in to Premium | https://www.apkmirror.com/?memberful_endpoint=auth
-LINK  | https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.apkmirror.com%2Fapk%2Fgoogle-inc%2Fandroid-system-webview%2Fandroid-system-webview-159-0-8154-107-release%2Fandroid-system-webview-159-0-8154-107-5-android-apk-download%2F
-LINK  | https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.apkmirror.com%2Fapk%2Fgoogle-inc%2Fandroid-system-webview%2Fandroid-system-webview-159-0-8154-107-release%2Fandroid-system-webview-159-0-8154-107-5-android-apk-download%2F&text=Just+downloaded+the+Android+System+WebView+159.0.8154.107+%28arm64-v
-LINK  | https://www.reddit.com/submit?url=https%3A%2F%2Fwww.apkmirror.com%2Fapk%2Fgoogle-inc%2Fandroid-system-webview%2Fandroid-system-webview-159-0-8154-107-release%2Fandroid-system-webview-159-0-8154-107-5-android-apk-download%2F&title=Just+downloaded+the+Android+System+WebView+159.0.8154.107+%28arm64-v8a
-LINK  | https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fwww.apkmirror.com%2Fapk%2Fgoogle-inc%2Fandroid-system-webview%2Fandroid-system-webview-159-0-8154-107-release%2Fandroid-system-webview-159-0-8154-107-5-android-apk-download%2F&title=Just+downloaded+the+Android+System+WebView+159.0.815
-LINK  | https://telegram.me/share/url?url=https%3A%2F%2Fwww.apkmirror.com%2Fapk%2Fgoogle-inc%2Fandroid-system-webview%2Fandroid-system-webview-159-0-8154-107-release%2Fandroid-system-webview-159-0-8154-107-5-android-apk-download%2F&text=Just+downloaded+the+Android+System+WebView+159.0.8154.107+%28arm64-v8a+
-LINK  | whatsapp://send?text=Just+downloaded+the+Android+System+WebView+159.0.8154.107+%28arm64-v8a+%2B+arm-v7a%29+%28Android+10%2B%29+APK+from+%40APKMirror%0Ahttps%3A%2F%2Fwww.apkmirror.com%2Fapk%2Fgoogle-inc%2Fandroid-system-webview%2Fandroid-system-webview-159-0-8154-107-release%2Fandroid-system-webview-
-LINK @ | mailto:?subject=Just+downloaded+the+Android+System+WebView+159.0.8154.107+%28arm64-v8a+%2B+arm-v7a%29+%28Android+10%2B%29+APK+from+%40APKMirror&body=Just+downloaded+the+Android+System+WebView+159.0.8154.107+%28arm64-v8a+%2B+arm-v7a%29+%28Android+10%2B%29+APK+from+%40APKMirror%0Ahttps%3A%2F%2Fwww.apk
-LINK Download APK 252.10 MB | /apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-apk-download/download/?key=828ced5d6cde8f2fe6d92119ba6c844695b74571&forcebaseapk=true
-LINK uBlock Origin | https://www.apkmirror.com/wp-content/themes/APKMirror/images/adblock_disable_ublock.png
-LINK  | https://www.apkmirror.com/feed/
-LINK ML Manager | https://www.apkmirror.com/apk/javier-santos-v/ml-manager-apk-extractor/
-LINK Universal Installer | https://www.apkmirror.com/apk/nqm-innovation-lab/universal-installer-github-version/
-KEY PAGE 200 421531 https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-apk-download/download/?key=828ced5d6cde8f2
-APKLINK  | https://www.apkmirror.com/
-APKLINK APKMirror | https://www.apkmirror.com/
-APKLINK  | https://www.apkmirror.com/
-APKLINK APKMirror | https://www.apkmirror.com/
-APKLINK APKMirror Premium | https://www.apkmirror.com/premium
-APKLINK Sign in to Premium | https://www.apkmirror.com/?memberful_endpoint=auth
-APKLINK  | https://www.apkmirror.com/feed/
-APKLINK ML Manager | https://www.apkmirror.com/apk/javier-santos-v/ml-manager-apk-extractor/
-APKLINK Universal Installer | https://www.apkmirror.com/apk/nqm-innovation-lab/universal-installer-github-version/
+FOUND DL Download APK 252.10 MB /apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-apk-download/download/?key=828ced5d6cde8f2fe6d92119ba6c844695b74571&forcebaseapk=true
+GET /apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-apk-dow -> 200 421529 https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/android-system-webview-159-0-8154-107-5-android-ap
+title ['Android System WebView 159.0.8154.107 (arm64-v8a + arm-v7a) (Android 10+) APK Download by Google LLC - APKMirror']
+APK CAND  https://www.apkmirror.com/
+APK CAND APKMirror https://www.apkmirror.com/
+APK CAND  https://www.apkmirror.com/
+APK CAND APKMirror https://www.apkmirror.com/
+APK CAND APKMirror Premium https://www.apkmirror.com/premium
+APK CAND Sign in to Premium https://www.apkmirror.com/?memberful_endpoint=auth
+APK CAND  https://www.apkmirror.com/feed/
+APK CAND ML Manager https://www.apkmirror.com/apk/javier-santos-v/ml-manager-apk-extractor/
+APK CAND Universal Installer https://www.apkmirror.com/apk/nqm-innovation-lab/universal-installer-github-version/
+DOWNLOADING https://www.apkmirror.com/
 APK GET 200 text/html; charset=UTF-8 None
-got 2707
-got 6695
-got 11692
-got 16839
-got 20741
-got 21748
-got 24666
-got 31202
-got 39298
-got 43683
-got 60067
-got 76451
-got 88508
-got 104892
-got 121276
-got 137660
-got 154044
-got 170428
-got 186812
-got 203196
-got 219580
-got 235964
-got 252348
-got 263471
-got 265853
-got 269464
-got 274636
-got 279556
-got 283137
-got 288506
-got 288518
-got 293200
-got 298081
-got 303736
-got 307872
-got 312816
-got 316686
-got 316739
-got 319954
-got 326631
-got 339252
-got 347023
-got 350818
-got 355202
-got 355261
-got 359251
-got 364113
-got 380497
-got 383312
-got 385786
-DONE /tmp/webview159a10.apk 385786 7799b72cbea9998977ecad04ddab94fcb82faab7abbb76d283749d9e262fb023 b'<!DO'
+got 2019
+got 6049
+got 10421
+got 15441
+got 19580
+got 23797
+got 23806
+got 29574
+got 37084
+got 42807
+got 58271
+got 74655
+got 91039
+got 107423
+got 123807
+got 140191
+got 156575
+got 172959
+got 189343
+got 205727
+got 222111
+got 238495
+got 254879
+got 263050
+got 266181
+got 269741
+got 275018
+got 279833
+got 283671
+got 289407
+got 289414
+got 293872
+got 299079
+got 304880
+got 308607
+got 312521
+got 316522
+got 316573
+got 320119
+got 329867
+got 341592
+got 347598
+got 350721
+got 355343
+got 355454
+got 359458
+got 364518
+got 372034
+got 385116
+DONE /tmp/webview159a10.apk 385116 ba64a1a0fc353bb9f18b1589d21c7922cf94dbd483cb5d6e08c0c4bf36af19ae b'<!DO'
