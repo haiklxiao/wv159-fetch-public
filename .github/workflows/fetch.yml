@@ -1,5 +1,5 @@
 name: fetch
-on: push
+on: workflow_dispatch
 permissions:
   contents: write
 jobs:
@@ -7,32 +7,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: download
-        run: |
-          python3 - <<'PY'
-          import requests, hashlib, os
-          H={'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138 Mobile Safari/537.36'}
-          u='https://d.apkpure.com/b/APK/com.google.android.webview?versionCode=815410701'
-          r=requests.get(u,headers=H,timeout=600,stream=True)
-          print(r.status_code,r.headers.get('content-type'),r.headers.get('content-length'),r.url)
-          with open('webview159api29.apk','wb') as f:
-              for chunk in r.iter_content(1024*1024):
-                  if chunk: f.write(chunk)
-          sz=os.path.getsize('webview159api29.apk'); h=hashlib.sha256(open('webview159api29.apk','rb').read()).hexdigest()
-          open('result29.txt','w').write(f'size={sz} sha256={h}\n')
-          print(sz,h)
-          PY
-      - name: result
-        run: |
-          git config user.email actions@github.com
-          git config user.name actions
-          git add result29.txt
-          git commit -m result29 || true
-          git push origin HEAD:main
-      - name: release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release delete wv159api29 --yes --repo $GITHUB_REPOSITORY || true
-          gh release create wv159api29 webview159api29.apk --repo $GITHUB_REPOSITORY --title wv159api29 --notes temporary
+      - run: echo disabled
