@@ -12,57 +12,51 @@ jobs:
         run: |
           rm -f apkm-log.txt
           pip install -q curl_cffi bs4 >> apkm-log.txt 2>&1
-          python3 - >> apkm-log.txt 2>&1 <<'PY'
+          python3 - <<'PY'
           from curl_cffi import requests
           from bs4 import BeautifulSoup
-          import re, hashlib, os
+          import re, hashlib, os, sys
+          log=open('apkm-log.txt','a',buffering=1)
+          def p(*a): print(*a,file=log)
           S=requests.Session(impersonate='safari17_0')
           base='https://www.apkmirror.com'
           rel='/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/'
           var=rel+'android-system-webview-159-0-8154-107-5-android-apk-download/'
-          def get(u,ref):
-            r=S.get(base+u if u.startswith('/') else u,headers={'Referer':base+ref},timeout=90)
-            print('GET',u[:140],'->',r.status_code,len(r.text),r.url[:160])
-            print('title',re.findall(r'<title>(.*?)</title>',r.text,re.S)[:1])
-            return r
-          r=get(var,rel)
+          r=S.get(base+var,headers={'Referer':base+rel},timeout=90)
+          p('VAR',r.status_code,len(r.text))
           s=BeautifulSoup(r.text,'html.parser')
           dl=None
           for a in s.find_all('a',href=True):
-            t=' '.join(a.get_text(' ',strip=True).split())
-            h=a['href']
-            if 'key=' in h and ('download' in h.lower() or t.lower().startswith('download apk')):
-              print('FOUND DL',t[:60],h[:300]); dl=h; break
-          if not dl:
-            print('NO DL LINK')
+            h=a['href']; t=' '.join(a.get_text(' ',strip=True).split())
+            if 'key=' in h and 'download' in h.lower():
+              dl=h; p('DL',h[:250]); break
+          r2=S.get(base+dl,headers={'Referer':base+var},timeout=90)
+          p('KEYPAGE',r2.status_code,len(r2.text),r2.url[:200])
+          s2=BeautifulSoup(r2.text,'html.parser')
+          final=None
+          for a in s2.find_all('a',href=True):
+            h=a['href']; t=' '.join(a.get_text(' ',strip=True).split())
+            if 'download.php' in h:
+              final=h; p('FINAL',t,h[:300]); break
+          if not final:
+            p('NO FINAL', r2.text[:500])
+            sys.exit(1)
+          url=base+final if final.startswith('/') else final
+          rr=S.get(url,headers={'Referer':r2.url,'Accept':'*/*'},timeout=900,stream=True)
+          p('APK GET',rr.status_code,rr.headers.get('content-type'),rr.headers.get('content-length'),rr.url[:220])
+          fn='/tmp/webview159a10.apk'; n=0; hsh=hashlib.sha256()
+          with open(fn,'wb') as f:
+            for chunk in rr.iter_content(1024*1024):
+              if not chunk: continue
+              f.write(chunk); hsh.update(chunk); n+=len(chunk)
+              if n and n % (50*1024*1024) < 1024*1024: p('got',n)
+          p('DONE',fn,n,hsh.hexdigest(),open(fn,'rb').read(4))
+          if open(fn,'rb').read(2)==b'PK' and n>100000000:
+            open('apk-info.txt','w').write(f'{n}\n{hsh.hexdigest()}\n')
+            os.system('gh release view wv159a10 >/dev/null 2>&1 || gh release create wv159a10 --notes "APKMirror 159 Android10+ 815410703"')
+            os.system(f'gh release upload wv159a10 {fn} --clobber')
           else:
-            r2=get(dl,var)
-            open('keypage.html','w').write(r2.text)
-            s2=BeautifulSoup(r2.text,'html.parser')
-            apk=None
-            for a in s2.find_all('a',href=True):
-              t=' '.join(a.get_text(' ',strip=True).split())
-              h=a['href']
-              if '.apk' in h.lower() or 'download.apkmirror.com' in h:
-                print('APK CAND',t[:60],h[:400])
-                if not apk: apk=h
-            if not apk:
-              print('NO APK LINK; body snippet:', r2.text[-2000:])
-            else:
-              if apk.startswith('/'): apk=base+apk
-              print('DOWNLOADING',apk[:220])
-              rr=S.get(apk,headers={'Referer':base+dl},timeout=900,stream=True)
-              print('APK GET',rr.status_code,rr.headers.get('content-type'),rr.headers.get('content-length'))
-              fn='/tmp/webview159a10.apk'; n=0; hsh=hashlib.sha256()
-              with open(fn,'wb') as f:
-                for chunk in rr.iter_content(1024*1024):
-                  if not chunk: continue
-                  f.write(chunk); hsh.update(chunk); n+=len(chunk)
-                  if n and n % (50*1024*1024) < 1024*1024: print('got',n,flush=True)
-              print('DONE',fn,n,hsh.hexdigest(),open(fn,'rb').read(4))
-              open('apk-info.txt','w').write(f'{n}\n{hsh.hexdigest()}\n')
-              os.system('gh release view wv159a10 >/dev/null 2>&1 || gh release create wv159a10 --notes "APKMirror 159 Android10+ 815410703"')
-              os.system(f'gh release upload wv159a10 {fn} --clobber')
+            p('NOT APK'); p(open(fn,'rb').read(500))
           PY
           git config user.email actions@github.com
           git config user.name actions
