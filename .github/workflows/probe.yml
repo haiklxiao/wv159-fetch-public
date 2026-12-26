@@ -1,36 +1,9 @@
 name: probe
-on: push
+on: workflow_dispatch
 permissions:
   contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - name: probe
-        run: |
-          python3 - <<'PY'
-          import requests
-          H={'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138 Mobile Safari/537.36'}
-          codes=[815405800,815405801,815405802,815405803,815405804,815405805,815410700,815410701,815410702,815410703,815410704,815410705,815410706,815410707,815410708]
-          out=[]
-          for c in codes:
-              u=f'https://d.apkpure.com/b/APK/com.google.android.webview?versionCode={c}'
-              try:
-                  r=requests.get(u,headers=H,timeout=60,stream=True)
-                  b=next(r.iter_content(16),b'')
-                  line=f'{c} status={r.status_code} type={r.headers.get("content-type")} len={r.headers.get("content-length")} magic={b[:4]!r} url={r.url[:120]}'
-              except Exception as e:
-                  line=f'{c} ERR {e}'
-              print(line); out.append(line)
-          open('probe.txt','w').write('\n'.join(out)+'\n')
-          PY
-      - name: result
-        run: |
-          git config user.email actions@github.com
-          git config user.name actions
-          git add probe.txt
-          git commit -m probe || true
-          git pull --rebase origin main || true
-          git push origin HEAD:main
+      - run: echo done
