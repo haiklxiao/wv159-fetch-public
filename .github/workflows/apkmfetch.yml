@@ -10,7 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: download
         run: |
-          pip install -q curl_cffi bs4 > apkm-log.txt 2>&1
+          rm -f apkm-log.txt
+          pip install -q curl_cffi bs4 >> apkm-log.txt 2>&1
           python3 - >> apkm-log.txt 2>&1 <<'PY'
           from curl_cffi import requests
           from bs4 import BeautifulSoup
@@ -19,61 +20,49 @@ jobs:
           base='https://www.apkmirror.com'
           rel='/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/'
           var=rel+'android-system-webview-159-0-8154-107-5-android-apk-download/'
-          def get(u,ref=None):
-            h={'Referer': base+ref} if ref else {'Referer':base+'/'}
-            r=S.get(base+u if u.startswith('/') else u,headers=h,timeout=90)
-            print('GET',u,'->',r.status_code,len(r.text),r.url[:180])
+          def get(u,ref):
+            r=S.get(base+u if u.startswith('/') else u,headers={'Referer':base+ref},timeout=90)
+            print('GET',u[:140],'->',r.status_code,len(r.text),r.url[:160])
             print('title',re.findall(r'<title>(.*?)</title>',r.text,re.S)[:1])
             return r
           r=get(var,rel)
-          open('variant.html','w').write(r.text)
           s=BeautifulSoup(r.text,'html.parser')
-          links=[]
+          dl=None
           for a in s.find_all('a',href=True):
-            h=a['href']; t=' '.join(a.get_text(' ',strip=True).split())
-            if '/download/' in h or '.apk' in h.lower():
-              print('LINK',t[:60],'|',h[:300])
-              links.append((t,h))
-          # prefer key download link
-          keylink=None
-          for t,h in links:
-            if '/download/?key=' in h or '/download/?key=' in h.replace('/download/?key=','/download/?key='):
-              keylink=h; break
-          if not keylink:
-            for t,h in links:
-              if 'download' in t.lower() and 'key=' in h:
-                keylink=h; break
-          if not keylink:
-            print('NO KEY LINK; candidates', links[:10])
+            t=' '.join(a.get_text(' ',strip=True).split())
+            h=a['href']
+            if 'key=' in h and ('download' in h.lower() or t.lower().startswith('download apk')):
+              print('FOUND DL',t[:60],h[:300]); dl=h; break
+          if not dl:
+            print('NO DL LINK')
           else:
-            if keylink.startswith('/'): keyurl=base+keylink
-            else: keyurl=keylink
-            r2=S.get(keyurl,headers={'Referer':base+var},timeout=90)
-            print('KEY PAGE',r2.status_code,len(r2.text),r2.url[:200])
+            r2=get(dl,var)
             open('keypage.html','w').write(r2.text)
             s2=BeautifulSoup(r2.text,'html.parser')
-            apkurl=None
+            apk=None
             for a in s2.find_all('a',href=True):
-              h=a['href']; t=' '.join(a.get_text(' ',strip=True).split())
+              t=' '.join(a.get_text(' ',strip=True).split())
+              h=a['href']
               if '.apk' in h.lower() or 'download.apkmirror.com' in h:
-                print('APKLINK',t[:60],'|',h[:400])
-                if not apkurl: apkurl=h
-            if apkurl:
-              if apkurl.startswith('/'): apkurl=base+apkurl
-              rr=S.get(apkurl,headers={'Referer':keyurl},timeout=900,stream=True)
+                print('APK CAND',t[:60],h[:400])
+                if not apk: apk=h
+            if not apk:
+              print('NO APK LINK; body snippet:', r2.text[-2000:])
+            else:
+              if apk.startswith('/'): apk=base+apk
+              print('DOWNLOADING',apk[:220])
+              rr=S.get(apk,headers={'Referer':base+dl},timeout=900,stream=True)
               print('APK GET',rr.status_code,rr.headers.get('content-type'),rr.headers.get('content-length'))
               fn='/tmp/webview159a10.apk'; n=0; hsh=hashlib.sha256()
               with open(fn,'wb') as f:
                 for chunk in rr.iter_content(1024*1024):
                   if not chunk: continue
                   f.write(chunk); hsh.update(chunk); n+=len(chunk)
-                  if n % (50*1024*1024) < 1024*1024: print('got',n)
+                  if n and n % (50*1024*1024) < 1024*1024: print('got',n,flush=True)
               print('DONE',fn,n,hsh.hexdigest(),open(fn,'rb').read(4))
               open('apk-info.txt','w').write(f'{n}\n{hsh.hexdigest()}\n')
-              os.system(f'gh release view wv159a10 >/dev/null 2>&1 || gh release create wv159a10 --notes "APKMirror 159 Android10+ 815410703"')
+              os.system('gh release view wv159a10 >/dev/null 2>&1 || gh release create wv159a10 --notes "APKMirror 159 Android10+ 815410703"')
               os.system(f'gh release upload wv159a10 {fn} --clobber')
-            else:
-              print('NO APK LINK')
           PY
           git config user.email actions@github.com
           git config user.name actions
