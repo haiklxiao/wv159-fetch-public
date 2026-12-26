@@ -5,33 +5,24 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: probe
+      - name: gplay-cli
         run: |
-          python3 - <<'PY'
-          import requests
-          H={'User-Agent':'Mozilla/5.0'}
-          urls=[
-            'https://r.jina.ai/https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/',
-            'https://r.jina.ai/https://www.apkmirror.com/apk/google-inc/android-system-webview/',
-            'https://r.jina.ai/https://www.apkmirror.com/?s=android%20system%20webview',
-          ]
-          out=[]
-          for u in urls:
-            try:
-              r=requests.get(u,headers=H,timeout=90)
-              out.append(f'=== {u}\nstatus={r.status_code} len={len(r.text)}\n'+r.text[:6000])
-            except Exception as e: out.append(f'=== {u} ERR {e}')
-          open('probe2.txt','w').write('\n'.join(out))
-          print('\n'.join(out)[:5000])
-          PY
-      - name: result
+          set -x
+          curl -sSL -o /tmp/gplay-cli.tgz https://github.com/vichhka-git/gplay-cli/releases/download/v0.2.0/gplay-cli-x86_64-unknown-linux-musl.tar.gz
+          tar xzf /tmp/gplay-cli.tgz -C /tmp
+          chmod +x /tmp/gplay-cli
+          mkdir -p /tmp/out
+          /tmp/gplay-cli auth refresh || true
+          /tmp/gplay-cli download com.google.android.webview 815410703 -o /tmp/out --no-bundle || true
+          /tmp/gplay-cli download com.google.android.webview 159.0.8154.107 -o /tmp/out --no-bundle || true
+          ls -lh /tmp/out
+          sha256sum /tmp/out/* || true
+      - name: release
         run: |
-          git config user.email actions@github.com
-          git config user.name actions
-          git add probe2.txt
-          git commit -m probe2 || true
-          git pull --rebase origin main || true
-          git push origin HEAD:main
+          gh release view wv159play >/dev/null 2>&1 || gh release create wv159play --notes "play download" || true
+          for f in /tmp/out/*; do gh release upload wv159play "$f" --clobber || true; done
+        env:
+          GH_TOKEN: ${{ github.token }}
