@@ -1,1 +1,1 @@
-size=330610 sha256=86c9ae461e77dd70281ea1320201d579da05efe14835f0fcd39fbf83af5e36a0 zip=False url=https://apkpure.com/android-system-webview-app/com.google.android.webview/versions
+size=330615 sha256=2ea04a8081b426d2148fd4b3594390babfdfaef875f7ca021b7dccb5ccd46556 zip=False url=https://apkpure.com/android-system-webview-app/com.google.android.webview/versions
