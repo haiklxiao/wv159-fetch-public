@@ -10,9 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: probe
         run: |
-          exec > >(tee -a apkm-log.txt) 2>&1
-          pip install -q curl_cffi bs4
-          python3 - <<'PY'
+          pip install -q curl_cffi bs4 > apkm-log.txt 2>&1
+          python3 - >> apkm-log.txt 2>&1 <<'PY'
           from curl_cffi import requests
           from bs4 import BeautifulSoup
           import re
@@ -25,16 +24,12 @@ jobs:
           for a in s.find_all('a',href=True):
             txt=' '.join(a.get_text(' ',strip=True).split())
             h=a['href']
-            if '8154' in h or 'Android 10' in txt or 'Android 12' in txt or 'download' in h:
-              if 'system-webview' in h or 'download' in h:
-                print(txt[:80],'|',h)
+            if ('8154' in h or 'download' in h) and ('system-webview' in h or 'download' in h):
+              print(txt[:80],'|',h)
           PY
-      - name: save-log
-        if: always()
-        run: |
           git config user.email actions@github.com
           git config user.name actions
-          git add apkm-log.txt || true
+          git add -A || true
           git commit -m "apkm log" || true
           git pull --rebase origin main || true
           git push origin HEAD:main || true

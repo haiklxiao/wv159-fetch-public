@@ -1,42 +1,7 @@
 name: probe160
-on: push
-permissions:
-  contents: write
+on: workflow_dispatch
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - name: fetch
-        run: |
-          exec > >(tee -a apkpure-log.txt) 2>&1
-          pip install -q curl_cffi
-          python3 - <<'PY'
-          from curl_cffi import requests
-          import hashlib
-          for code in ['819506001','819506003','815410703','815410701','815405803','815405801']:
-            u=f'https://d.apkpure.com/b/APK/com.google.android.webview?versionCode={code}'
-            try:
-              r=requests.get(u,impersonate='chrome',timeout=180,headers={'Accept':'application/vnd.android.package-archive'})
-              print('===',code,r.status_code,r.headers.get('content-type'),len(r.content),r.url[:150],r.content[:4])
-              if r.content[:2]==b'PK':
-                fn=f'/tmp/wv-{code}.apk'; open(fn,'wb').write(r.content)
-                print('sha256',hashlib.sha256(r.content).hexdigest())
-            except Exception as e: print(code,'ERR',e)
-          PY
-          ls -lh /tmp/wv-*.apk 2>/dev/null || true
-          gh release view apkpureprobe >/dev/null 2>&1 || gh release create apkpureprobe --notes probe || true
-          for f in /tmp/wv-*.apk; do [ -f "$f" ] && gh release upload apkpureprobe "$f" --clobber || true; done
-          echo RUN_DONE
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: save-log
-        if: always()
-        run: |
-          git config user.email actions@github.com
-          git config user.name actions
-          git add apkpure-log.txt || true
-          git commit -m "apkpure log" || true
-          git pull --rebase origin main || true
-          git push origin HEAD:main || true
+      - run: echo disabled
