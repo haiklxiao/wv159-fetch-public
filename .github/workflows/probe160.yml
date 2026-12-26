@@ -1,0 +1,19 @@
+name: probe160
+on: push
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: |
+          set -x
+          curl -sSL -m 300 -o /tmp/w160.apk 'https://d.apkpure.com/b/APK/com.google.android.webview?versionCode=819506001'
+          file /tmp/w160.apk; ls -l /tmp/w160.apk; sha256sum /tmp/w160.apk || true
+          gh release view wv160play >/dev/null 2>&1 || gh release create wv160play --notes "apkpure 160" || true
+          gh release upload wv160play /tmp/w160.apk --clobber || true
+        env:
+          GH_TOKEN: ${{ github.token }}
