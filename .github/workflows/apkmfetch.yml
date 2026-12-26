@@ -1,0 +1,40 @@
+name: apkmfetch
+on: push
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          exec > >(tee -a apkm-log.txt) 2>&1
+          pip install -q curl_cffi bs4
+          python3 - <<'PY'
+          from curl_cffi import requests
+          from bs4 import BeautifulSoup
+          import re
+          H={'Referer':'https://www.apkmirror.com/'}
+          u='https://www.apkmirror.com/apk/google-inc/android-system-webview/android-system-webview-159-0-8154-107-release/'
+          r=requests.get(u,impersonate='safari17_0',headers=H,timeout=60)
+          print('status',r.status_code,len(r.text))
+          open('apkmirror-release.html','w').write(r.text)
+          s=BeautifulSoup(r.text,'html.parser')
+          for a in s.find_all('a',href=True):
+            txt=' '.join(a.get_text(' ',strip=True).split())
+            h=a['href']
+            if '8154' in h or 'Android 10' in txt or 'Android 12' in txt or 'download' in h:
+              if 'system-webview' in h or 'download' in h:
+                print(txt[:80],'|',h)
+          PY
+      - name: save-log
+        if: always()
+        run: |
+          git config user.email actions@github.com
+          git config user.name actions
+          git add apkm-log.txt || true
+          git commit -m "apkm log" || true
+          git pull --rebase origin main || true
+          git push origin HEAD:main || true
