@@ -10,10 +10,33 @@ jobs:
       - uses: actions/checkout@v4
       - name: fetch
         run: |
-          set -x
-          curl -sSL -m 300 -o /tmp/w160.apk 'https://d.apkpure.com/b/APK/com.google.android.webview?versionCode=819506001'
-          file /tmp/w160.apk; ls -l /tmp/w160.apk; sha256sum /tmp/w160.apk || true
-          gh release view wv160play >/dev/null 2>&1 || gh release create wv160play --notes "apkpure 160" || true
-          gh release upload wv160play /tmp/w160.apk --clobber || true
+          exec > >(tee -a apkpure-log.txt) 2>&1
+          pip install -q curl_cffi
+          python3 - <<'PY'
+          from curl_cffi import requests
+          import hashlib
+          for code in ['819506001','819506003','815410703','815410701','815405803','815405801']:
+            u=f'https://d.apkpure.com/b/APK/com.google.android.webview?versionCode={code}'
+            try:
+              r=requests.get(u,impersonate='chrome',timeout=180,headers={'Accept':'application/vnd.android.package-archive'})
+              print('===',code,r.status_code,r.headers.get('content-type'),len(r.content),r.url[:150],r.content[:4])
+              if r.content[:2]==b'PK':
+                fn=f'/tmp/wv-{code}.apk'; open(fn,'wb').write(r.content)
+                print('sha256',hashlib.sha256(r.content).hexdigest())
+            except Exception as e: print(code,'ERR',e)
+          PY
+          ls -lh /tmp/wv-*.apk 2>/dev/null || true
+          gh release view apkpureprobe >/dev/null 2>&1 || gh release create apkpureprobe --notes probe || true
+          for f in /tmp/wv-*.apk; do [ -f "$f" ] && gh release upload apkpureprobe "$f" --clobber || true; done
+          echo RUN_DONE
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: save-log
+        if: always()
+        run: |
+          git config user.email actions@github.com
+          git config user.name actions
+          git add apkpure-log.txt || true
+          git commit -m "apkpure log" || true
+          git pull --rebase origin main || true
+          git push origin HEAD:main || true
